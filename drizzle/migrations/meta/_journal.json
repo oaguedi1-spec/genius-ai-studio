@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795967856583,
+      "tag": "0000_genius_paddle_heygen_sandbox",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795970387026,
+      "tag": "0001_avatar_iv_studio_packs_private_photos",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795972600000,
+      "tag": "0002_paddle_checkout_binding",
+      "breakpoints": true
+    }
+  ]
+}
