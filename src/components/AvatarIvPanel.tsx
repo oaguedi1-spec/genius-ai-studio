@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuthSession } from "@/lib/supabase-auth";
 import {
   getAccountOverview,
+  getAvatarDownloadFn,
   registerProductPhoto,
   requestStudioAvatarJob,
 } from "@/lib/studio.functions";
@@ -55,6 +56,15 @@ export function AvatarIvPanel({
   const queryClient = useQueryClient();
   const fetchOverview = useServerFn(getAccountOverview);
   const registerPhoto = useServerFn(registerProductPhoto);
+  const getDownload = useServerFn(getAvatarDownloadFn);
+  const download = useMutation({
+    mutationFn: (jobId: string) => getDownload({ data: { jobId } }),
+    onSuccess: (res) => {
+      if (res.ok) window.location.assign(res.url);
+      else setNotice({ text: "Téléchargement temporairement indisponible.", isError: true });
+    },
+    onError: () => setNotice({ text: "Téléchargement temporairement indisponible.", isError: true }),
+  });
   const submitJob = useServerFn(requestStudioAvatarJob);
   const [notice, setNotice] = useState<{ text: string; isError: boolean } | null>(null);
 
@@ -272,6 +282,12 @@ export function AvatarIvPanel({
                       {job.credit_unit === "video_15s" ? "crédit vidéo" : "crédits (ancien)"} ·{" "}
                       <strong>{STATUS_LABELS[job.status] ?? job.status}</strong>
                     </span>
+                    {job.status === "completed" && job.credit_unit === "video_15s" && (
+                      <button type="button" disabled={download.isPending} onClick={() => download.mutate(job.id)}
+                        className="rounded-full border border-border px-3 py-1.5 text-foreground">
+                        Télécharger ma vidéo
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>
