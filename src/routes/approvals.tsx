@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { PublicPageLayout } from "@/components/SiteChrome";
 import { useAuthSession } from "@/lib/supabase-auth";
-import { decideAvatarJobFn, dispatchAvatarJobFn, listApprovalQueue } from "@/lib/studio.functions";
+import { decideAvatarJobFn, dispatchAvatarJobFn, listApprovalQueue, refreshAvatarDeliveryFn } from "@/lib/studio.functions";
 import {
   HEYGEN_MAX_ESTIMATED_COST_USD_PER_CLIP,
   HEYGEN_RATE_USD_PER_MINUTE,
@@ -41,6 +41,7 @@ function ApprovalsPage() {
   const fetchQueue = useServerFn(listApprovalQueue);
   const decideJob = useServerFn(decideAvatarJobFn);
   const dispatchJob = useServerFn(dispatchAvatarJobFn);
+  const refreshDelivery = useServerFn(refreshAvatarDeliveryFn);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const { data, isLoading } = useQuery({
@@ -72,6 +73,16 @@ function ApprovalsPage() {
       queryClient.invalidateQueries({ queryKey: ["approval-queue"] });
       queryClient.invalidateQueries({ queryKey: ["account-overview"] });
     },
+  });
+
+  const refreshMutation = useMutation({
+    mutationFn: (jobId: string) => refreshDelivery({ data: { jobId } }),
+    onSuccess: (res) => {
+      setFeedback(res.message);
+      queryClient.invalidateQueries({ queryKey: ["approval-queue"] });
+      queryClient.invalidateQueries({ queryKey: ["account-overview"] });
+    },
+    onError: () => setFeedback("Vérification indisponible. Aucun nouveau rendu lancé."),
   });
 
   return (
@@ -167,6 +178,13 @@ function ApprovalsPage() {
                           Refuser et rembourser
                         </button>
                       </>
+                    )}
+                    {job.status === "processing" && (
+                      <button type="button" disabled={refreshMutation.isPending}
+                        onClick={() => refreshMutation.mutate(job.id)}
+                        className="rounded-full border border-border px-4 py-1.5 text-xs text-foreground">
+                        Vérifier et livrer
+                      </button>
                     )}
                     {job.status === "approved" && (
                       <button
