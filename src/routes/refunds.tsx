@@ -6,9 +6,9 @@ export const Route = createFileRoute("/refunds")({
   head: () => ({
     meta: [
       { title: "Politique de remboursement — Genius AI Studio" },
-      { name: "description", content: "Politique de remboursement de Genius AI Studio et régime Paddle." },
+      { name: "description", content: "Informations sur les remboursements, les droits légaux et le recrédit des demandes vidéo." },
       { property: "og:title", content: "Politique de remboursement — Genius AI Studio" },
-      { property: "og:description", content: "Remboursements Paddle, droits légaux impératifs et recrédit automatique des demandes refusées ou échouées." },
+      { property: "og:description", content: "Droits légaux impératifs et recrédit automatique des demandes vidéo refusées ou échouées." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -20,20 +20,13 @@ function RefundsPage() {
   return (
     <PublicPageLayout
       title="Politique de remboursement"
-      subtitle="Aucune vente n'est active actuellement. Les règles ci-dessous s'appliqueront dès l'ouverture du paiement Paddle."
+      subtitle="Aucun achat ni paiement réel n’est disponible actuellement."
     >
       <section className="space-y-2">
-        <h2 className="font-display text-lg font-semibold text-foreground">1. Paiements traités par Paddle</h2>
+        <h2 className="font-display text-lg font-semibold text-foreground">1. Paiements et remboursements</h2>
         <p>
-          Lorsque les ventes seront ouvertes, les paiements seront traités par Paddle en tant que Merchant of Record.
-          Les demandes de remboursement relèveront de la politique de remboursement Paddle disponible sur{" "}
-          <a href="https://www.paddle.com/legal/refund-policy" target="_blank" rel="noopener noreferrer" className="text-primary underline">
-            paddle.com/legal/refund-policy
-          </a>{" "}
-          et de l'assistance acheteur sur{" "}
-          <a href="https://paddle.net/" target="_blank" rel="noopener noreferrer" className="text-primary underline">
-            paddle.net
-          </a>.
+          Les conditions applicables aux remboursements seront publiées avant l’ouverture des ventes. Les crédits de
+          test ne correspondent pas à un paiement réel.
         </p>
       </section>
 
@@ -46,18 +39,17 @@ function RefundsPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-display text-lg font-semibold text-foreground">3. Crédits applicatifs et contestations</h2>
+        <h2 className="font-display text-lg font-semibold text-foreground">3. Recrédit des demandes vidéo</h2>
         <p>
           Si une demande vidéo est refusée par l'exploitant ou échoue lors du traitement, les crédits applicatifs
-          réservés sont automatiquement rendus à votre solde. En cas de remboursement monétaire ou de contestation
-          bancaire confirmés par Paddle, les crédits restants du compte sont bloqués.
+          réservés sont automatiquement recrédités une seule fois sur votre solde.
         </p>
       </section>
 
       <section className="space-y-2">
         <h2 className="font-display text-lg font-semibold text-foreground">4. Contact</h2>
         <p>
-          Pour toute question avant ou après achat, contactez {OPERATOR.name} à{" "}
+          Pour toute question au sujet de cette politique, contactez {OPERATOR.name} à{" "}
           <a href={`mailto:${OPERATOR.email}`} className="text-primary underline">{OPERATOR.email}</a>.
         </p>
       </section>

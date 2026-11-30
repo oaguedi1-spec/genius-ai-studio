@@ -28,7 +28,7 @@ function TermsPage() {
           {OPERATOR.brand} permet de créer des vidéos promotionnelles de {MAX_STUDIO_VIDEO_SECONDS} secondes maximum
           avec un présentateur HeyGen Studio existant, 1 à 3 photos produit affichées à côté de lui, un texte à
           prononcer et un décor prédéfini (les photos produit ne créent jamais d'avatar et le service n'est pas un
-          générateur de scènes). Les packs en achat unique HT USD (1 crédit = 1 vidéo jusqu'à {MAX_STUDIO_VIDEO_SECONDS} s)
+          générateur de scènes). Les packs prévus en achat unique HT USD (1 crédit = 1 vidéo jusqu'à {MAX_STUDIO_VIDEO_SECONDS} s)
           sont : {STUDIO_CREDIT_PACKS.map((p) => `${p.name} (${p.credits} crédits à ${p.amountUsdLabel} HT)`).join(", ")}.
         </p>
       </section>
@@ -52,11 +52,11 @@ function TermsPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-display text-lg font-semibold text-foreground">4. Paiements (lors de l'activation)</h2>
+        <h2 className="font-display text-lg font-semibold text-foreground">4. Disponibilité des paiements</h2>
         <p>
-          Lorsque les ventes seront ouvertes, le processus de commande sera assuré par Paddle en tant que Merchant of
-          Record. En cas de remboursement ou de contestation bancaire (chargeback), l'utilisation des crédits restants
-          associés au compte est suspendue.
+          Aucun achat ni paiement réel n’est disponible actuellement. Les conditions d’achat et de paiement seront
+          publiées avant l’ouverture des ventes. Rien dans ces conditions ne limite les droits impératifs prévus par
+          la loi applicable.
         </p>
       </section>
     </PublicPageLayout>

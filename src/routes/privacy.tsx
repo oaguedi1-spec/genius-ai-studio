@@ -26,7 +26,7 @@ function PrivacyPage() {
         <h2 className="font-display text-lg font-semibold text-foreground">1. Données traitées par l'application</h2>
         <ul className="list-disc space-y-1 pl-5">
           <li>Compte utilisateur : adresse e-mail, identifiant technique et nom complet si renseigné.</li>
-          <li>Crédits et commandes : solde de crédits vidéo (15 s max), journal des opérations et statut des commandes Paddle.</li>
+          <li>Crédits : solde de crédits vidéo (15 s max), journal des opérations et, le cas échéant, statut des commandes de test.</li>
           <li>Photos produit privées : 1 à 3 images stockées dans un espace privé isolé par utilisateur (JPEG/PNG/WebP, 5 Mo max).</li>
           <li>Demandes vidéo : texte à prononcer, format, durée (max 15 s), présentateur, décor prédéfini et statut d'approbation.</li>
         </ul>
@@ -36,7 +36,7 @@ function PrivacyPage() {
         <h2 className="font-display text-lg font-semibold text-foreground">2. Finalités</h2>
         <p>
           Ces données servent uniquement à authentifier le compte, comptabiliser les crédits sans doublon, soumettre les
-          demandes à l'approbation de l'exploitant, traiter les commandes et gérer les litiges ou remboursements.
+          demandes à l'approbation de l'exploitant et, le cas échéant, suivre les opérations de test.
         </p>
       </section>
 
@@ -45,9 +45,12 @@ function PrivacyPage() {
         <ul className="list-disc space-y-1 pl-5">
           <li><strong>Hostinger</strong> : hébergement de l’application web.</li>
           <li><strong>Supabase</strong> : authentification, base de données et stockage privé des photos et vidéos.</li>
-          <li><strong>Paddle</strong> (prévu à l'ouverture des ventes) : encaissement, taxes et gestion des remboursements.</li>
           <li><strong>HeyGen</strong> (adaptateur Avatar IV Studio désactivé actuellement) : rendu vidéo Studio par template après approbation administrateur.</li>
         </ul>
+        <p>
+          Aucun paiement réel n’est accepté actuellement. Les informations sur le traitement des données de paiement
+          seront publiées avant l’ouverture des ventes.
+        </p>
       </section>
 
       <section className="space-y-2">

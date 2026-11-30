@@ -18,12 +18,12 @@ export const Route = createFileRoute("/pricing")({
       {
         name: "description",
         content:
-          "Achat unique HT USD, 1 crédit = 1 vidéo jusqu'à 15 s : Découverte (5 à $9.90), Créateur (10 à $18.90), Pro (25 à $45.90). Aucune vente ouverte actuellement.",
+          "Packs prévus en achat unique HT USD, 1 crédit = 1 vidéo jusqu'à 15 s : Découverte (5 à $9.90), Créateur (10 à $18.90), Pro (25 à $45.90). Aucune vente ouverte actuellement.",
       },
       { property: "og:title", content: "Tarifs — Genius AI Studio" },
       {
         property: "og:description",
-        content: "Packs achat unique HT USD : Découverte 5/$9.90, Créateur 10/$18.90, Pro 25/$45.90. Ventes fermées.",
+        content: "Packs prévus en achat unique HT USD : Découverte 5/$9.90, Créateur 10/$18.90, Pro 25/$45.90. Ventes fermées.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -47,7 +47,7 @@ function PricingPage() {
       const result = await createOrder({ data: { sku } });
       if (!result.ok) { setNotice(result.error); return; }
       await openPaddleSandboxCheckout(result.clientToken, result.transactionId);
-      setNotice("Le solde est mis à jour après confirmation du paiement par Paddle.");
+      setNotice("Le solde de test est mis à jour après confirmation du paiement de test.");
     } catch {
       setNotice("Le paiement de test n’a pas pu s’ouvrir.");
     } finally {
@@ -59,7 +59,7 @@ function PricingPage() {
   return (
     <PublicPageLayout
       title="Tarifs — Packs vidéo (15 s max)"
-      subtitle="Achat unique en USD hors taxes, sans abonnement ni renouvellement automatique. 1 crédit = 1 vidéo jusqu'à 15 secondes. Aucune vente n'est ouverte actuellement."
+      subtitle="Aucun achat ni paiement réel n’est disponible. Les packs présentés sont prévus en achat unique, en USD hors taxes, sans renouvellement automatique. 1 crédit = 1 vidéo jusqu’à 15 secondes."
     >
       {notice && <p role="status">{notice}</p>}
       <section className="grid gap-5 md:grid-cols-3">
@@ -143,10 +143,10 @@ function PricingPage() {
       </section>
 
       <section className="space-y-2 rounded-xl border border-border bg-card/50 p-5 text-xs text-muted-foreground">
-        <p className="font-semibold text-foreground">Facturation et taxes (lors de l'ouverture des ventes)</p>
+        <p className="font-semibold text-foreground">Disponibilité des paiements</p>
         <p>
-          Une fois le paiement activé, le règlement sera traité par Paddle.com en qualité de revendeur officiel
-          (Merchant of Record), incluant le calcul des taxes applicables selon le pays de l'acheteur. Les paiements ne sont pas encore ouverts.
+          Aucun paiement réel n’est accepté actuellement. Les moyens de paiement et les conditions de facturation seront
+          publiés avant l’ouverture des ventes.
         </p>
       </section>
     </PublicPageLayout>

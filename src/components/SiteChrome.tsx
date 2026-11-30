@@ -13,7 +13,7 @@ export function StatusNotice() {
       role="status"
       className="border-b border-primary/30 bg-primary/10 px-4 py-2.5 text-center text-xs text-foreground"
     >
-      <strong className="font-semibold text-primary">Préparation vérification Paddle · Aucune vente active :</strong>{" "}
+      <strong className="font-semibold text-primary">Paiements en préparation · Aucune vente active :</strong>{" "}
       les achats de crédits et les générations payantes sont actuellement fermés dans ce brouillon.
     </div>
   );
