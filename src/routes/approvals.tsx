@@ -67,7 +67,11 @@ function ApprovalsPage() {
 
   const dispatchMutation = useMutation({
     mutationFn: (jobId: string) => dispatchJob({ data: { jobId } }),
-    onSuccess: (res) => setFeedback(res.error),
+    onSuccess: (res) => {
+      setFeedback(res.ok ? "Demande transmise; rendu en cours." : res.error);
+      queryClient.invalidateQueries({ queryKey: ["approval-queue"] });
+      queryClient.invalidateQueries({ queryKey: ["account-overview"] });
+    },
   });
 
   return (
