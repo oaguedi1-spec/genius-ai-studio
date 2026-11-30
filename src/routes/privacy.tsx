@@ -43,7 +43,8 @@ function PrivacyPage() {
       <section className="space-y-2">
         <h2 className="font-display text-lg font-semibold text-foreground">3. Sous-traitants utilisés ou prévus</h2>
         <ul className="list-disc space-y-1 pl-5">
-          <li><strong>Lovable Cloud / Supabase</strong> : hébergement de l'application, authentification, stockage privé des photos et base de données.</li>
+          <li><strong>Hostinger</strong> : hébergement de l’application web.</li>
+          <li><strong>Supabase</strong> : authentification, base de données et stockage privé des photos et vidéos.</li>
           <li><strong>Paddle</strong> (prévu à l'ouverture des ventes) : encaissement, taxes et gestion des remboursements.</li>
           <li><strong>HeyGen</strong> (adaptateur Avatar IV Studio désactivé actuellement) : rendu vidéo Studio par template après approbation administrateur.</li>
         </ul>

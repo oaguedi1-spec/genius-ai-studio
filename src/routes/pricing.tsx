@@ -107,9 +107,11 @@ function PricingPage() {
                     ? "Connexion requise pour acheter"
                     : pending ? "Ouverture…" : `Tester ${pack.name} (${pack.amountUsdLabel} HT)`}
               </button>
-              <p className="text-[11px] text-muted-foreground">
-                Variable prix Sandbox : <code className="text-foreground">{pack.priceIdEnvVar}</code>
-              </p>
+              {sandboxTestBuild && (
+                <p className="text-[11px] text-muted-foreground">
+                  Variable prix Sandbox : <code className="text-foreground">{pack.priceIdEnvVar}</code>
+                </p>
+              )}
             </div>
           </article>
         ))}
@@ -144,8 +146,7 @@ function PricingPage() {
         <p className="font-semibold text-foreground">Facturation et taxes (lors de l'ouverture des ventes)</p>
         <p>
           Une fois le paiement activé, le règlement sera traité par Paddle.com en qualité de revendeur officiel
-          (Merchant of Record), incluant le calcul des taxes applicables selon le pays de l'acheteur. Tant que la
-          vérification n'est pas finalisée et que les clés/prix Sandbox dédiés ne sont pas configurés, aucun paiement n'est accepté.
+          (Merchant of Record), incluant le calcul des taxes applicables selon le pays de l'acheteur. Les paiements ne sont pas encore ouverts.
         </p>
       </section>
     </PublicPageLayout>
