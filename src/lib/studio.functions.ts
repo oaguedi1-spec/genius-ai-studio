@@ -500,9 +500,66 @@ export const dispatchAvatarJobFn = createServerFn({ method: "POST" })
       };
     }
 
-    return {
-      ok: false as const,
-      code: "PROVIDER_DISABLED" as const,
-      error: "L'envoi réel HeyGen Avatar IV Studio reste volontairement coupé dans ce brouillon.",
-    };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { dispatchApprovedStudioJob } = await import("./studio-dispatch.server");
+    const { submitHeyGenAvatarIvStudio, parseHeyGenPresenterMap, parseHeyGenTemplateMap, parseHeyGenBackdropMap } =
+      await import("./heygen.server");
+    const { data: job, error: jobError } = await supabaseAdmin.from("avatar_jobs")
+      .select("id,user_id,presenter_key,backdrop_key,product_photo_ids,script_text,aspect_ratio,duration_seconds,status")
+      .eq("id", data.jobId)
+      .maybeSingle();
+    if (jobError || !job || job.status !== "approved") {
+      return { ok: false as const, error: "Demande non approuvée ou déjà transmise." };
+    }
+    const { presenter_key: presenterKey, backdrop_key: backdropKey, aspect_ratio: aspectRatio } = job;
+    const photoIds = job.product_photo_ids ?? [];
+    if (!presenterKey || !backdropKey || !isValidStudioBackdropKey(backdropKey) ||
+        (aspectRatio !== "9:16" && aspectRatio !== "16:9") ||
+        !Object.hasOwn(parseHeyGenPresenterMap(), presenterKey) ||
+        !parseHeyGenTemplateMap()[aspectRatio] || !parseHeyGenBackdropMap()[backdropKey] ||
+        !validateStudioScriptAndDuration(job.script_text, job.duration_seconds).ok ||
+        photoIds.length < PRODUCT_PHOTO_LIMITS.minCount || photoIds.length > PRODUCT_PHOTO_LIMITS.maxCount ||
+        new Set(photoIds).size !== photoIds.length) {
+      return { ok: false as const, error: "Paramètres ou correspondances HeyGen incomplets pour cette demande." };
+    }
+    const { data: uploadRows, error: uploadError } = await supabaseAdmin.from("product_photo_uploads")
+      .select("id,storage_path")
+      .eq("user_id", job.user_id)
+      .in("id", photoIds);
+    if (uploadError || uploadRows?.length !== photoIds.length) {
+      return { ok: false as const, error: "Photos privées de cette demande introuvables." };
+    }
+    const paths = new Map(uploadRows.map((row) => [row.id, row.storage_path]));
+    const photos: Array<{ id: string; storagePath: string; signedStorageUrl: string }> = [];
+    for (const id of photoIds) {
+      const storagePath = paths.get(id);
+      if (!storagePath || !validatePrivateProductStoragePath(job.user_id, storagePath).ok) {
+        return { ok: false as const, error: "Photos privées de cette demande invalides." };
+      }
+      const { data: signed, error } = await supabaseAdmin.storage.from("product-photos").createSignedUrl(storagePath, 600);
+      if (error || !signed?.signedUrl) {
+        return { ok: false as const, error: "Impossible de préparer les photos privées." };
+      }
+      photos.push({ id, storagePath, signedStorageUrl: signed.signedUrl });
+    }
+
+    return dispatchApprovedStudioJob({
+      claim: async () => {
+        const { data: claim, error } = await supabaseAdmin.rpc("claim_avatar_dispatch", {
+          _admin_id: context.userId, _job_id: job.id,
+        });
+        if (error) throw error;
+        return (claim as { ok?: boolean } | null)?.ok === true;
+      },
+      submit: () => submitHeyGenAvatarIvStudio({
+        jobId: job.id, userId: job.user_id, presenterKey, backdropKey, productPhotos: photos,
+        scriptText: job.script_text, aspectRatio, durationSeconds: job.duration_seconds,
+      }, { fetchImpl: fetch }),
+      markProcessing: async (providerJobId) => {
+        const { data: saved, error } = await supabaseAdmin.from("avatar_jobs")
+          .update({ status: "processing", provider_job_id: providerJobId, updated_at: new Date().toISOString() })
+          .eq("id", job.id).eq("status", "dispatching").select("id").maybeSingle();
+        return !error && Boolean(saved);
+      },
+    });
   });
