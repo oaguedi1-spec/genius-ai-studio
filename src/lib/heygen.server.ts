@@ -365,16 +365,17 @@ export async function submitHeyGenAvatarIvStudio(
     headers: {
       "Content-Type": "application/json",
       "X-Api-Key": apiKey,
+      "Idempotency-Key": req.jobId,
     },
     body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(12_000),
   });
 
   if (!response.ok) {
-    const errText = await response.text();
     return {
       ok: false,
       code: "PROVIDER_HTTP_ERROR",
-      message: `HeyGen error [${response.status}]: ${errText}`,
+      message: `HeyGen error [${response.status}]`,
     };
   }
 
