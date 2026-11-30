@@ -563,3 +563,78 @@ export const dispatchAvatarJobFn = createServerFn({ method: "POST" })
       },
     });
   });
+
+/** Reconcile a previously approved provider job. This polls status; it never creates a render. */
+export const refreshAvatarDeliveryFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => dispatchJobSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (!isAdmin) return { ok: false as const, message: "Accès réservé à l’exploitant." };
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { parseStudioVideoStatus, readStudioMP4, studioOutputKey, STUDIO_OUTPUT_BUCKET } =
+      await import("./studio-delivery.server");
+    const { data: job, error } = await supabaseAdmin.from("avatar_jobs")
+      .select("id,user_id,provider_job_id,duration_seconds,status,provider,credit_unit")
+      .eq("id", data.jobId).maybeSingle();
+    if (error || !job || job.provider !== "heygen_avatar_iv_studio" || job.credit_unit !== "video_15s") {
+      return { ok: false as const, message: "Rendu Studio introuvable." };
+    }
+    if (job.status === "completed" || job.status === "failed") {
+      return { ok: true as const, message: "Ce rendu a déjà été traité." };
+    }
+    const providerId = job.provider_job_id;
+    const apiKey = process.env["HEYGEN_API_KEY"]?.trim();
+    if (job.status !== "processing" || !providerId || !/^[a-zA-Z0-9_-]{4,120}$/.test(providerId) || !apiKey) {
+      return { ok: false as const, message: "Aucun rendu HeyGen confirmé à vérifier." };
+    }
+    const key = studioOutputKey(job.user_id, job.id);
+    if (!key) return { ok: false as const, message: "Référence vidéo invalide." };
+
+    try {
+      const response = await fetch(`https://api.heygen.com/v3/videos/${encodeURIComponent(providerId)}`, {
+        headers: { "X-Api-Key": apiKey }, redirect: "error", signal: AbortSignal.timeout(8_000),
+      });
+      if (!response.ok) throw new Error("status_unavailable");
+      const result = parseStudioVideoStatus(await response.json(), providerId, job.duration_seconds);
+      if (result.state === "wait") return { ok: true as const, message: "Rendu ou métadonnées encore en attente. Aucun crédit modifié." };
+
+      if (result.state === "ready") {
+        const storage = supabaseAdmin.storage.from(STUDIO_OUTPUT_BUCKET);
+        const { data: exists } = await storage.exists(key);
+        if (!exists) {
+          const video = await readStudioMP4(result.url, process.env["HEYGEN_VIDEO_DOWNLOAD_HOSTS"] ?? "");
+          const { error: uploadError } = await storage.upload(key, video, { contentType: "video/mp4", upsert: false });
+          if (uploadError && !(await storage.exists(key)).data) throw uploadError;
+        }
+      }
+      const { data: settled, error: settleError } = await supabaseAdmin.rpc("settle_avatar_job", {
+        _job_id: job.id,
+        _provider_job_id: providerId,
+        _outcome: result.state === "ready" ? "completed" : "failed",
+        ...(result.state === "ready" ? { _output_url: key } : { _failure_reason: result.reason }),
+      });
+      if (settleError || !(settled as { ok?: boolean } | null)?.ok) throw new Error("settlement_unconfirmed");
+      return { ok: true as const, message: result.state === "ready" ? "Vidéo disponible dans l’espace du client." : result.reason };
+    } catch {
+      return { ok: false as const, message: "Vérification ou livraison indisponible. Aucun nouveau rendu n’a été lancé." };
+    }
+  });
+
+/** Only the authenticated owner can mint a short-lived download for a completed Studio job. */
+export const getAvatarDownloadFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => dispatchJobSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: job } = await context.supabase.from("avatar_jobs")
+      .select("id,output_url").eq("id", data.jobId).eq("user_id", context.userId)
+      .eq("status", "completed").eq("credit_unit", "video_15s").maybeSingle();
+    const { studioOutputKey, STUDIO_OUTPUT_BUCKET } = await import("./studio-delivery.server");
+    const key = studioOutputKey(context.userId, data.jobId);
+    if (!job || !key || job.output_url !== key) return { ok: false as const };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: link } = await supabaseAdmin.storage.from(STUDIO_OUTPUT_BUCKET)
+      .createSignedUrl(key, 90, { download: `genius-${job.id}.mp4` });
+    return link?.signedUrl ? { ok: true as const, url: link.signedUrl } : { ok: false as const };
+  });
