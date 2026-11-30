@@ -76,7 +76,7 @@ export function signPaddlePayload(rawBody: string, secret: string, tsSeconds: nu
 const paddleBaseEventSchema = z.object({
   event_id: z.string().min(1).max(200),
   event_type: z.string().min(1).max(120),
-  data: z.record(z.unknown()),
+  data: z.record(z.string(), z.unknown()),
 });
 
 const transactionCompletedDataSchema = z.object({
