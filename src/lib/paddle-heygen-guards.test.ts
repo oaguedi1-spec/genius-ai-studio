@@ -383,6 +383,9 @@ describe("HeyGen Avatar IV Studio adapter (OFF by default, verified template pay
     }
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0]?.[0]).toBe("https://api.heygen.com/v3/templates/tpl_studio_portrait_01");
+    const request = fetchMock.mock.calls[0]?.[1];
+    const key = new Headers(request?.headers).get("Idempotency-Key");
+    expect(key).toBe(JSON.parse(String(request?.body)).callback_id);
   });
 
   it("keeps buildHeyGenStudioTemplatePayload free of local names", () => {
