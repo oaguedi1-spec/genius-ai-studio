@@ -46,21 +46,31 @@ function createSupabaseFetch(supabaseUrl: string, supabaseKey: string): typeof f
 }
 
 
-function createSupabaseClient() {
-  // Use import.meta.env for client-side (Vite build-time replacement)
-  // Fall back to process.env for SSR (server-side rendering)
-  const SUPABASE_URL = import.meta.env['VITE_SUPABASE_URL'] || process.env['SUPABASE_URL'];
-  const SUPABASE_PUBLISHABLE_KEY = import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] || process.env['SUPABASE_PUBLISHABLE_KEY'];
-
-  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
-    const missing = [
-      ...(!SUPABASE_URL ? ['SUPABASE_URL'] : []),
-      ...(!SUPABASE_PUBLISHABLE_KEY ? ['SUPABASE_PUBLISHABLE_KEY'] : []),
-    ];
-    const message = `Missing Supabase environment variable(s): ${missing.join(', ')}. Connect Supabase in Lovable Cloud.`;
-    console.error(`[Supabase] ${message}`);
-    throw new Error(message);
+function getSupabaseClientConfiguration() {
+  const serverEnv = typeof window === 'undefined' && typeof process !== 'undefined'
+    ? process.env
+    : undefined;
+  const url = (import.meta.env.VITE_SUPABASE_URL || serverEnv?.SUPABASE_URL)?.trim();
+  const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || serverEnv?.SUPABASE_PUBLISHABLE_KEY)?.trim();
+  if (!url || !key || key.startsWith('sb_secret_')) return null;
+  try {
+    const { protocol } = new URL(url);
+    return protocol === 'https:' || protocol === 'http:' ? { url, key } : null;
+  } catch {
+    return null;
   }
+}
+
+export function hasSupabaseClientConfiguration(): boolean {
+  return getSupabaseClientConfiguration() !== null;
+}
+
+function createSupabaseClient() {
+  const configuration = getSupabaseClientConfiguration();
+  if (!configuration) {
+    throw new Error('Supabase client configuration is missing or invalid.');
+  }
+  const { url: SUPABASE_URL, key: SUPABASE_PUBLISHABLE_KEY } = configuration;
 
   return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     global: {

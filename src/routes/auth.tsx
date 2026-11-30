@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { hasSupabaseClientConfiguration, supabase } from "@/integrations/supabase/client";
 import { PublicPageLayout } from "@/components/SiteChrome";
 import { useAuthSession } from "@/lib/supabase-auth";
 
@@ -34,6 +34,16 @@ function AuthPage() {
       navigate({ to: "/", replace: true });
     }
   }, [ready, user, navigate]);
+
+  if (ready && !hasSupabaseClientConfiguration()) {
+    return (
+      <PublicPageLayout title="Connexion indisponible" subtitle="La création de comptes n’est pas encore ouverte.">
+        <p role="status" className="text-sm text-muted-foreground">
+          Vous pouvez consulter les tarifs et les informations du studio en attendant.
+        </p>
+      </PublicPageLayout>
+    );
+  }
 
   async function handleGoogleSignIn() {
     setGoogleBusy(true);
@@ -96,7 +106,7 @@ function AuthPage() {
         <div className="space-y-2">
           <button
             type="button"
-            disabled={busy || googleBusy}
+            disabled={!ready || busy || googleBusy}
             onClick={handleGoogleSignIn}
             className="flex w-full items-center justify-center gap-2 rounded-full border border-border bg-background py-2.5 text-sm font-medium text-foreground transition hover:border-primary disabled:opacity-50"
           >
@@ -131,7 +141,7 @@ function AuthPage() {
           <input id="auth-password" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)}
             placeholder="6 caractères minimum" className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm" />
         </div>
-        <button type="submit" disabled={busy}
+        <button type="submit" disabled={!ready || busy}
           className="w-full rounded-full bg-primary py-2.5 font-display text-sm font-semibold text-primary-foreground disabled:opacity-50">
           {busy ? "Traitement…" : mode === "in" ? "Se connecter" : "Créer mon compte"}
         </button>

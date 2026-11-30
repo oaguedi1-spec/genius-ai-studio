@@ -1,7 +1,7 @@
 import { createMiddleware } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import { hasSupabaseClientConfiguration, supabase } from "@/integrations/supabase/client";
 
 /** Global client middleware attaching the Supabase bearer token to serverFn calls. */
 export const attachSupabaseAuth = createMiddleware({ type: "function" }).client(
@@ -19,6 +19,10 @@ export function useAuthSession() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    if (!hasSupabaseClientConfiguration()) {
+      setReady(true);
+      return;
+    }
     let active = true;
     supabase.auth.getSession().then(({ data }) => {
       if (active) {
