@@ -52,9 +52,21 @@ export function SiteHeader() {
           <Link to="/pricing" className="text-muted-foreground transition hover:text-foreground [&.active]:text-primary">
             Tarifs
           </Link>
-          <Link to="/approvals" className="text-muted-foreground transition hover:text-foreground [&.active]:text-primary">
-            Approbations
-          </Link>
+          {ready && user && (
+            <Link to="/dashboard" className="text-muted-foreground transition hover:text-foreground [&.active]:text-primary">
+              Mon espace
+            </Link>
+          )}
+          {ready && user && overview?.isAdmin && (
+            <>
+              <Link to="/approvals" className="text-muted-foreground transition hover:text-foreground [&.active]:text-primary">
+                Approbations
+              </Link>
+              <Link to="/admin" className="text-muted-foreground transition hover:text-foreground [&.active]:text-primary">
+                Admin
+              </Link>
+            </>
+          )}
           {ready && user ? (
             <div className="flex items-center gap-2.5">
               <span className="rounded-full border border-border bg-card px-3 py-1 text-xs text-foreground">
@@ -98,6 +110,7 @@ export function SiteFooter() {
         <nav aria-label="Liens légaux" className="flex flex-wrap gap-4">
           <Link to="/" className="hover:text-foreground">Accueil</Link>
           <Link to="/pricing" className="hover:text-foreground">Tarifs</Link>
+          <Link to="/help" className="hover:text-foreground">Aide</Link>
           <Link to="/terms" className="hover:text-foreground">Conditions</Link>
           <Link to="/privacy" className="hover:text-foreground">Confidentialité</Link>
           <Link to="/refunds" className="hover:text-foreground">Remboursements</Link>
