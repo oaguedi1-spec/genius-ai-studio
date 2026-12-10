@@ -24,4 +24,3 @@ describe("App routing", () => {
     },
   );
 });
-

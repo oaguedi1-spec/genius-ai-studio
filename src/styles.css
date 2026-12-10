@@ -124,3 +124,18 @@
     radial-gradient(50% 40% at 10% 10%, color-mix(in oklch, var(--primary) 15%, transparent), transparent);
 }
 
+.google-signin-btn {
+  background-color: #131314;
+  border: 1px solid #8e918f;
+  color: #e3e3e3;
+  font-family: "Google Sans", var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  padding: 10px 12px;
+  gap: 10px;
+}
+
+.google-signin-btn:hover:not(:disabled) {
+  background-color: #1e1f20;
+}

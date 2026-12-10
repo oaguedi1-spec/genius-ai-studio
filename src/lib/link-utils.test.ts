@@ -15,4 +15,3 @@ describe("siteName", () => {
   it("drops www and the path", () =>
     expect(siteName("https://www.ma-boutique.com/parfum")).toBe("ma-boutique.com"));
 });
-

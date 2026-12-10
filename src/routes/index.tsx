@@ -352,4 +352,3 @@ function Seg<T extends string>({ value, onChange, options }: { value: T; onChang
     </div>
   );
 }
-

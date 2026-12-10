@@ -25,4 +25,3 @@ export function splitDuration(total: number): number[] {
   const second = Math.max(3, total - 10);
   return [total - second, second];
 }
-

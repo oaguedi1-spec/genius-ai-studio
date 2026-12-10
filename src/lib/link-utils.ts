@@ -23,4 +23,3 @@ export function siteName(url: string): string {
     return url;
   }
 }
-

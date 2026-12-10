@@ -1,13 +1,10 @@
-import { useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
-import { createPaddleSandboxOrder } from "@/lib/studio.functions";
-import { openPaddleSandboxCheckout } from "@/lib/paddle-browser";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PublicPageLayout } from "@/components/SiteChrome";
 import { useAuthSession } from "@/lib/supabase-auth";
 import {
   MAX_STUDIO_VIDEO_SECONDS,
   OPERATOR,
+  SALES_OPEN,
   STUDIO_CREDIT_PACKS,
 } from "@/lib/studio-config";
 
@@ -34,34 +31,12 @@ export const Route = createFileRoute("/pricing")({
 
 function PricingPage() {
   const { user } = useAuthSession();
-  const createOrder = useServerFn(createPaddleSandboxOrder);
-  const [pending, setPending] = useState(false);
-  const [notice, setNotice] = useState("");
-  const sandboxTestBuild = import.meta.env["VITE_GENIUS_PADDLE_SANDBOX_UI"] === "true";
-
-  async function startCheckout(sku: (typeof STUDIO_CREDIT_PACKS)[number]["sku"]) {
-    if (!user || !sandboxTestBuild || pending) return;
-    setPending(true);
-    setNotice("");
-    try {
-      const result = await createOrder({ data: { sku } });
-      if (!result.ok) { setNotice(result.error); return; }
-      await openPaddleSandboxCheckout(result.clientToken, result.transactionId);
-      setNotice("Le solde est mis à jour après confirmation du paiement par Paddle.");
-    } catch {
-      setNotice("Le paiement de test n’a pas pu s’ouvrir.");
-    } finally {
-      setPending(false);
-    }
-  }
-
 
   return (
     <PublicPageLayout
       title="Tarifs — Packs vidéo (15 s max)"
       subtitle="Achat unique en USD hors taxes, sans abonnement ni renouvellement automatique. 1 crédit = 1 vidéo jusqu'à 15 secondes. Aucune vente n'est ouverte actuellement."
     >
-      {notice && <p role="status">{notice}</p>}
       <section className="grid gap-5 md:grid-cols-3">
         {STUDIO_CREDIT_PACKS.map((pack) => (
           <article
@@ -97,15 +72,14 @@ function PricingPage() {
             <div className="mt-6 space-y-2">
               <button
                 type="button"
-                disabled={!sandboxTestBuild || !user || pending}
-                onClick={() => void startCheckout(pack.sku)}
+                disabled={!SALES_OPEN || !user}
                 className="w-full rounded-full bg-primary px-4 py-2.5 font-display text-xs font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-45"
               >
-                {!sandboxTestBuild
+                {!SALES_OPEN
                   ? "Ventes non ouvertes actuellement"
                   : !user
                     ? "Connexion requise pour acheter"
-                    : pending ? "Ouverture…" : `Tester ${pack.name} (${pack.amountUsdLabel} HT)`}
+                    : `Acheter ${pack.name} (${pack.amountUsdLabel} HT)`}
               </button>
               <p className="text-[11px] text-muted-foreground">
                 Variable prix Sandbox : <code className="text-foreground">{pack.priceIdEnvVar}</code>
