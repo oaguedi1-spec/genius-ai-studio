@@ -142,4 +142,3 @@ function friendly(code: string, msg: string) {
   if (code.includes("rate")) return "Trop de demandes. Réessayez dans un instant.";
   return msg || "La génération a échoué.";
 }
-

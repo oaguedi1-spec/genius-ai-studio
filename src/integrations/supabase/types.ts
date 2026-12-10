@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.18"
+  }
   public: {
     Tables: {
       avatar_assets: {
@@ -233,7 +238,6 @@ export type Database = {
           id: string
           paddle_customer_id: string | null
           paddle_price_id: string
-          checkout_transaction_id: string | null;
           paddle_transaction_id: string | null
           quantity: number
           sku: string
@@ -252,7 +256,6 @@ export type Database = {
           id?: string
           paddle_customer_id?: string | null
           paddle_price_id: string
-          checkout_transaction_id?: string | null;
           paddle_transaction_id?: string | null
           quantity?: number
           sku?: string
@@ -271,7 +274,6 @@ export type Database = {
           id?: string
           paddle_customer_id?: string | null
           paddle_price_id?: string
-          checkout_transaction_id?: string | null;
           paddle_transaction_id?: string | null
           quantity?: number
           sku?: string
@@ -623,5 +625,3 @@ export const Constants = {
     },
   },
 } as const
-
-

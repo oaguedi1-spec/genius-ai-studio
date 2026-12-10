@@ -36,14 +36,6 @@ export const Route = createFileRoute("/api/public/paddle-webhook")({
 
         if (parsed.event.kind === "transaction.completed") {
           const ev = parsed.event;
-          const { data: bound, error: lookupError } = await supabaseAdmin
-            .from("paddle_orders").select("checkout_transaction_id")
-            .eq("id", ev.orderId).maybeSingle();
-          if (lookupError) return Response.json({ ok: false, error: "order_lookup_failed" }, { status: 500 });
-          if (!bound || bound.checkout_transaction_id !== ev.transactionId) {
-            return Response.json({ ok: false, error: "checkout_transaction_mismatch" }, { status: 400 });
-          }
-
           const { data, error } = await supabaseAdmin.rpc("credit_paddle_order", {
             _event_id: ev.eventId,
             _event_type: "transaction.completed",

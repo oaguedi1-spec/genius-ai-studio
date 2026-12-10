@@ -839,4 +839,3 @@ GRANT EXECUTE ON FUNCTION public.claim_avatar_dispatch(uuid, uuid) TO service_ro
 
 REVOKE ALL ON FUNCTION public.settle_avatar_job(uuid, text, text, text, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.settle_avatar_job(uuid, text, text, text, text) TO service_role;
-

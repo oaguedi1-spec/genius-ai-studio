@@ -108,6 +108,8 @@ export const getAccountOverview = createServerFn({ method: "GET" })
 
     const { getHeyGenStudioLockStatus } = await import("./heygen.server");
     const heygenLocks = getHeyGenStudioLockStatus();
+    const packsStatus = getConfiguredPacksStatus();
+    const allPackPricesConfigured = Object.values(packsStatus).every((p) => p.configured);
 
     return {
       userId,
@@ -126,11 +128,11 @@ export const getAccountOverview = createServerFn({ method: "GET" })
       orders: orders ?? [],
       productPhotos: productPhotos ?? [],
       salesOpen: SALES_OPEN,
-      packsStatus: getConfiguredPacksStatus(),
+      packsStatus,
       paddleConfigured: Boolean(
-        process.env["PADDLE_API_KEY"] &&
-          process.env["PADDLE_WEBHOOK_SECRET"] &&
-          process.env["PADDLE_CLIENT_TOKEN"],
+        process.env["PADDLE_WEBHOOK_SECRET"]?.trim() &&
+          process.env["PADDLE_CLIENT_TOKEN"]?.trim() &&
+          allPackPricesConfigured,
       ),
       heygenLocks,
       aiGatewayBlocked: process.env["ALLOW_CLIENT_AI_GATEWAY"] !== "true",
@@ -230,8 +232,7 @@ export const createPaddleSandboxOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => createOrderSchema.parse(d))
   .handler(async ({ data, context }) => {
-    const { canStartSandboxCheckout, createSandboxTransaction } = await import("./paddle-checkout.server");
-    if (!canStartSandboxCheckout(context.userId, process.env)) {
+    if (!SALES_OPEN) {
       return {
         ok: false as const,
         code: "SALES_CLOSED" as const,
@@ -255,8 +256,7 @@ export const createPaddleSandboxOrder = createServerFn({ method: "POST" })
 
     const clientToken = process.env["PADDLE_CLIENT_TOKEN"]?.trim();
     const webhookSecret = process.env["PADDLE_WEBHOOK_SECRET"]?.trim();
-    const apiKey = process.env["PADDLE_API_KEY"]?.trim() ?? "";
-    if (!clientToken?.startsWith("test_") || !webhookSecret || !apiKey.startsWith("pdl_sdbx_")) {
+    if (!clientToken || !webhookSecret) {
       return {
         ok: false as const,
         code: "PADDLE_NOT_CONFIGURED" as const,
@@ -303,20 +303,12 @@ export const createPaddleSandboxOrder = createServerFn({ method: "POST" })
       };
     }
 
-    try {
-      const transactionId = await createSandboxTransaction(apiKey, { id: order.id, priceId });
-      const { data: bound, error: bindingError } = await supabaseAdmin
-        .from("paddle_orders")
-        .update({ checkout_transaction_id: transactionId })
-        .eq("id", order.id)
-        .eq("status", "pending")
-        .select("id")
-        .single();
-      if (bindingError || !bound) throw new Error("paddle_binding_failed");
-      return { ok: true as const, transactionId, clientToken };
-    } catch {
-      return { ok: false as const, code: "CHECKOUT_FAILED" as const, error: "Impossible d’ouvrir le paiement de test." };
-    }
+    return {
+      ok: true as const,
+      order,
+      paddleEnvironment: "sandbox" as const,
+      clientToken,
+    };
   });
 
 /**

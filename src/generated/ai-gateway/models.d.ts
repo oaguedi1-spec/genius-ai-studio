@@ -17,4 +17,3 @@ declare module "@lovable.dev/ai-gateway" {
     "live": never;
   }
 }
-
